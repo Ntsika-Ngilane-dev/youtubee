@@ -1,6 +1,38 @@
 import VideoCard from './VideoCard';
 
-export default function VideoGrid({ darkMode }) {
+/**
+ * VideoGrid Component - The Main Content Area
+ * 
+ * This is the big section in the middle that shows all 12 videos organized
+ * into 3 sections. It's responsive - shows different number of columns depending
+ * on screen size:
+ * - Mobile: 1 column
+ * - Tablet: 2-3 columns
+ * - Desktop: 4 columns
+ * 
+ * The grid has left margin to account for the sidebar
+ * 
+ * Props:
+ * - darkMode: Boolean for current theme
+ * - onVideoClick: Function passed down to VideoCard components
+ */
+export default function VideoGrid({ darkMode, onVideoClick }) {
+  /**
+   * Sample Videos Array
+   * 
+   * This is where all 12 videos live. Each video object contains:
+   * - id: Unique identifier (important for React's key prop)
+   * - title: What shows up as the video title
+   * - channel: Channel name / creator name
+   * - views: View count (we're just faking these)
+   * - uploadedAt: When it was uploaded (e.g., "2 days ago")
+   * - duration: Length of video (e.g., "10:23")
+   * - thumbnail: A minimalistic symbol representing the video type
+   * - channelAvatar: Usually just the first letter of channel name
+   * 
+   * In a real app, these would come from an API or database
+   * For now, they're hardcoded sample data
+   */
   const allVideos = [
     {
       id: 1,
@@ -9,7 +41,7 @@ export default function VideoGrid({ darkMode }) {
       views: '245K views',
       uploadedAt: '2 days ago',
       duration: '10:23',
-      thumbnail: '🎬',
+      thumbnail: '▶',
       channelAvatar: 'W',
     },
     {
@@ -19,7 +51,7 @@ export default function VideoGrid({ darkMode }) {
       views: '182K views',
       uploadedAt: '1 week ago',
       duration: '24:15',
-      thumbnail: '🎨',
+      thumbnail: '◇',
       channelAvatar: 'C',
     },
     {
@@ -39,7 +71,7 @@ export default function VideoGrid({ darkMode }) {
       views: '1.2M views',
       uploadedAt: '3 weeks ago',
       duration: '2:15:30',
-      thumbnail: '🚀',
+      thumbnail: '◈',
       channelAvatar: 'D',
     },
     {
@@ -49,7 +81,7 @@ export default function VideoGrid({ darkMode }) {
       views: '356K views',
       uploadedAt: '1 month ago',
       duration: '1:45:20',
-      thumbnail: '🔧',
+      thumbnail: '▬',
       channelAvatar: 'B',
     },
     {
@@ -59,7 +91,7 @@ export default function VideoGrid({ darkMode }) {
       views: '428K views',
       uploadedAt: '3 days ago',
       duration: '42:18',
-      thumbnail: '💾',
+      thumbnail: '◆',
       channelAvatar: 'R',
     },
     {
@@ -69,7 +101,7 @@ export default function VideoGrid({ darkMode }) {
       views: '312K views',
       uploadedAt: '5 days ago',
       duration: '28:50',
-      thumbnail: '🎭',
+      thumbnail: '◎',
       channelAvatar: 'D',
     },
     {
@@ -79,7 +111,7 @@ export default function VideoGrid({ darkMode }) {
       views: '267K views',
       uploadedAt: '1 week ago',
       duration: '38:45',
-      thumbnail: '📝',
+      thumbnail: '◈',
       channelAvatar: 'T',
     },
     {
@@ -89,7 +121,7 @@ export default function VideoGrid({ darkMode }) {
       views: '189K views',
       uploadedAt: '2 weeks ago',
       duration: '55:12',
-      thumbnail: '🗄️',
+      thumbnail: '▭',
       channelAvatar: 'D',
     },
     {
@@ -99,7 +131,7 @@ export default function VideoGrid({ darkMode }) {
       views: '298K views',
       uploadedAt: '4 days ago',
       duration: '33:25',
-      thumbnail: '⚙️',
+      thumbnail: '◇',
       channelAvatar: 'S',
     },
     {
@@ -109,7 +141,7 @@ export default function VideoGrid({ darkMode }) {
       views: '412K views',
       uploadedAt: '6 days ago',
       duration: '29:15',
-      thumbnail: '🔀',
+      thumbnail: '◆',
       channelAvatar: 'V',
     },
     {
@@ -119,65 +151,118 @@ export default function VideoGrid({ darkMode }) {
       views: '356K views',
       uploadedAt: '1 week ago',
       duration: '41:30',
-      thumbnail: '🧪',
+      thumbnail: '▶',
       channelAvatar: 'Q',
     },
   ];
 
+  /**
+   * Get Grid Class Function
+   * 
+   * Returns the responsive grid layout classes
+   * This breaks down as:
+   * - grid: Makes it a CSS grid
+   * - grid-cols-1: 1 column on mobile (extra small screens)
+   * - sm:grid-cols-2: 2 columns on small screens (tablets)
+   * - md:grid-cols-2: 2 columns on medium screens
+   * - lg:grid-cols-3: 3 columns on large screens
+   * - xl:grid-cols-4: 4 columns on extra large (desktop)
+   * - gap-4 md:gap-6: Space between items (4px on mobile, 6px on desktop)
+   */
   const getGridClass = () => {
-    return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
+    return 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6';
   };
 
   return (
+    // Main content container
+    // ml-64 = left margin to account for sidebar (64 * 0.25rem = 16rem = 256px)
+    // sm:ml-16 = on small screens, use smaller margin for collapsed sidebar
+    // Transitions smoothly when sidebar collapses
     <main
       className={`${
         darkMode ? 'bg-yt-dark' : 'bg-yt-light'
-      } min-h-screen p-6 ml-20 mt-16 transition-colors`}
+      } min-h-screen p-4 md:p-6 ml-64 md:ml-64 transition-all duration-300 sm:ml-16`}
     >
-      {/* Recommended Section */}
-      <section className="mb-12">
-        <h2
-          className={`text-2xl font-bold mb-6 ${
-            darkMode ? 'text-white' : 'text-gray-900'
-          }`}
-        >
-          Recommended For You
-        </h2>
+      {/* SECTION 1: Recommended For You */}
+      <section className="mb-8">
+        {/* Section Header */}
+        <div className="mb-6">
+          {/* Section Title */}
+          <h2
+            className={`text-xl font-medium mb-2 ${
+              darkMode ? 'text-white' : 'text-gray-900'
+            }`}
+          >
+            Recommended For You
+          </h2>
+          {/* Red accent line under the title */}
+          <div className={`h-1 w-12 ${darkMode ? 'bg-yt-red' : 'bg-yt-red'} rounded`}></div>
+        </div>
+        {/* Video Grid - First 4 videos */}
         <div className={getGridClass()}>
           {allVideos.slice(0, 4).map((video) => (
-            <VideoCard key={video.id} video={video} darkMode={darkMode} />
+            <VideoCard 
+              key={video.id} 
+              video={video} 
+              darkMode={darkMode} 
+              onVideoClick={onVideoClick} 
+            />
           ))}
         </div>
       </section>
 
-      {/* Because You Watched Section */}
-      <section className="mb-12">
-        <h2
-          className={`text-2xl font-bold mb-6 ${
-            darkMode ? 'text-white' : 'text-gray-900'
-          }`}
-        >
-          Because You Watched
-        </h2>
+      {/* SECTION 2: Because You Watched */}
+      <section className="mb-8">
+        {/* Section Header */}
+        <div className="mb-6">
+          {/* Section Title */}
+          <h2
+            className={`text-xl font-medium mb-2 ${
+              darkMode ? 'text-white' : 'text-gray-900'
+            }`}
+          >
+            Because You Watched
+          </h2>
+          {/* Red accent line under the title */}
+          <div className={`h-1 w-12 ${darkMode ? 'bg-yt-red' : 'bg-yt-red'} rounded`}></div>
+        </div>
+        {/* Video Grid - Videos 5-8 */}
         <div className={getGridClass()}>
           {allVideos.slice(4, 8).map((video) => (
-            <VideoCard key={video.id} video={video} darkMode={darkMode} />
+            <VideoCard 
+              key={video.id} 
+              video={video} 
+              darkMode={darkMode} 
+              onVideoClick={onVideoClick} 
+            />
           ))}
         </div>
       </section>
 
-      {/* Trending Section */}
+      {/* SECTION 3: Trending Now */}
       <section>
-        <h2
-          className={`text-2xl font-bold mb-6 ${
-            darkMode ? 'text-white' : 'text-gray-900'
-          }`}
-        >
-          Trending Now
-        </h2>
+        {/* Section Header */}
+        <div className="mb-6">
+          {/* Section Title */}
+          <h2
+            className={`text-xl font-medium mb-2 ${
+              darkMode ? 'text-white' : 'text-gray-900'
+            }`}
+          >
+            Trending Now
+          </h2>
+          {/* Red accent line under the title */}
+          <div className={`h-1 w-12 ${darkMode ? 'bg-yt-red' : 'bg-yt-red'} rounded`}></div>
+        </div>
+        {/* Video Grid - Videos 9-12 */}
         <div className={getGridClass()}>
           {allVideos.slice(8, 12).map((video) => (
-            <VideoCard key={video.id} video={video} darkMode={darkMode} />
+            <VideoCard 
+              key={video.id} 
+              video={video} 
+              darkMode={darkMode} 
+              onVideoClick={onVideoClick} 
+            />
           ))}
         </div>
       </section>
